@@ -7,6 +7,14 @@
 
 > 个人学习项目，非公司项目、非官方产品。实现参考了 BearPi 官方 E53_IA1 示例（Apache-2.0），并在部分实现与文档整理中使用了 AI 编程助手；上板、读日志、核对结果和整理证据是本人完成的。
 
+![接好 E53_IA1 并上电的 BearPi-HM Nano](docs/images/board-e53-powered.jpg)
+
+*实物：BearPi-HM Nano 上插着 E53_IA1，Type-C 上电（红/蓝灯亮）。*
+
+![手指遮住 Light Sensor 时补光灯亮起](docs/images/low-light-fill-light.jpg)
+
+*遮住 Light Sensor 时的实测：补光灯亮起。[6.9 秒原始视频](docs/images/low-light-demo.mp4) 里可以看到手指遮住后亮、移开后灭。*
+
 ## 30 秒看懂
 
 | 我验证了什么 | 真实结果 |
