@@ -92,6 +92,24 @@
 - 主机 Parser：真实 32/32、模拟 0、协议错误 0、噪声行 0、缺帧 0、乱序/重启 0
 - 主机清单的前三项全部 `[x]`；告警/故障/执行器三项在这个**纯基线**分段仍是 `[ ]`，因为本段本来就没制造告警/故障。告警与故障在 2.2–2.5 的单独抓包中验证。
 
+### 2.7 主机端真实串口实时仪表盘
+
+`host/` 此前只有模拟数据界面。2026-12-29 11:28 用真实串口启动：
+
+```text
+python -m envlab_host.cli serve --source serial --serial-port COM11 --port 8765
+```
+
+`/api/state` 快照（`evidence/postboard-host-live-sh-after.json`）：
+
+- `source.serial.connected=true`，`port=COM11`，`baud=115200`，`source.simulated=false`
+- `metrics.frames_total=49`、`real_frames=49`、`sim_frames=0`
+- `parse_errors=0`、`missing_frames=0`、`out_of_order=0`、`noise_lines=3`（仅计数非 JSON 行，`last_parse_error=null`）
+- 49 帧中 `alarm_frames=28`、`lamp_on_frames=28`、`fan_on_frames=0`；窗口内出现低光告警与补光灯恢复
+- 界面截图：`docs/images/host-live-dashboard.png`（SERIAL·真实串口，截图时正在低光告警，补光灯运行中）
+
+这是原有界面第一次接真实板（不是新写的页面），说明“板端 JSON → 主机解析/记录/界面”整条链路能通。注意：本段实时界面里只看到低光/补光灯变化；故障、恢复、高湿仍来自 2.2–2.5 的独立串口抓包。
+
 ## 3. 已验证 / 尚未验证（要诚实）
 
 ### 已验证
@@ -104,6 +122,7 @@
 - 移除 E53 → fault_mask=3、null 读数、输出强制关闭
 - 装回 E53 → fault_mask 归零、读数恢复
 - RESET 后回到基线（alarm=0/actuator=0）
+- 主机端真实串口实时仪表盘（COM11；49 帧 real=49/sim=0，missing/out_of_order/parse_error 均 0）
 
 ### 尚未验证 / 不要说成已验证
 
@@ -111,7 +130,7 @@
 - 人为 CRC/I2C 单路故障分别注入；本次移除 E53 是两路同时失效
 - 更长时间稳定性（小时级/天级）、反复崩溃恢复
 - 风扇/补光灯负载长期运行、供电余量与发热
-- 主机 Web 调试台实时串口接入（本次仅用 Host parser 对 JSONL 证据解析和直接串口抓包）
+- 实时仪表盘上的故障/恢复操作（实时界面仅观察到低光告警→补光灯；故障与恢复由独立串口抓包验证）
 - 该实验的"板端结论"只属于 BearPi-HM Nano + E53_IA1，不外推到其他板卡/工业现场
 
 ## 4. 原始证据索引
@@ -128,10 +147,11 @@
 | `evidence/postboard-e53-recovered-afterwait.txt` | 湿度降到 64.59% 后 alarm/actuator 清零 |
 | `evidence/postboard-envlab-baseline-32s.jsonl` | 32 帧最终干净基线 |
 | `evidence/hiburn-envlab-only-console.log` | HiBurn 烧录 envlab-only 成功的命令行日志 |
+| `evidence/postboard-host-live-sh-after.json` | 主机端真实串口实时仪表盘 `/api/state` 快照 |
+| `docs/images/host-live-dashboard.png` | 实时串口仪表盘截图（SERIAL·真实串口） |
 
 ## 5. 仍值得下一步做
 
 1. 温度阈值支路：用安全热源（不推荐明火/热风枪）验证 ≥30℃ 与 <28.5℃ 的清除滞回，或明确在报告里写"未测"。
-2. 接主机调试台 `cli serve --source serial --serial-port COM11 --port 8765` 做实时界面截图。
-3. 给板端测试补上 30 帧以上的多状态统计；保留原始 JSON 文件。
-4. 若把本实验放进个人作品集，只写已经验证过的能力与范围。
+2. 给板端测试补上 30 帧以上的多状态统计；保留原始 JSON 文件。
+3. 若把本实验放进个人作品集，只写已经验证过的能力与范围。

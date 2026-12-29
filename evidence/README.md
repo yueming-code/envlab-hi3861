@@ -11,6 +11,7 @@ USB-SERIAL CH340 (COM11), 115200 8N1, on 2026-12-29.
 - `postboard-e53-recovered-afterwait.txt` — after humidity fell to 64.59% and below: `alarm_mask=0`, `actuator_mask=0`.
 - `postboard-official-boot.txt`, `postboard-official-e53-boot.txt` — official E53 example readings, before/after attaching E53.
 - `hiburn-envlab-only-console.log` — flash log for the cleaned envlab-only image.
+- `postboard-host-live-sh-after.json` — `/api/state` from host dashboard in real-serial mode (49 real frames, 0 simulated).
 - `preboard/envlab-only-OHOS_Image.bin` — cleaned envlab-only image; SHA-256 in the validation record.
 
 See `../docs/board-validation-2026-12-29.md` for the interpretation, thresholds,
