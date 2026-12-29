@@ -163,7 +163,7 @@
       const diff = 100 - latest.light_lux;
       bits.push(`光照 ${Math.round(latest.light_lux)} lx，${diff >= 0 ? "低于" : "距"} 100 lx 下限 ${Math.abs(diff).toFixed(0)} lx`);
     }
-    if (alarmMask) bits.push("告警采用回差判定：读数回落到解除线以下才会清除");
+    if (alarmMask) bits.push("告警采用回差判定：读数越过解除线才会清除");
 
     if (faultMask & 1) bits.push("SHT30 读取失败，温度和湿度暂不可信，已留空");
     if (faultMask & 2) bits.push("BH1750 读取失败，光照暂不可信，已留空");

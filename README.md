@@ -26,7 +26,7 @@
 | 传感器断开保护 | 取下 E53：`fault_mask=3`、三路读数 `null`、`alarm_mask=0`、`actuator_mask=0` |
 | 故障恢复 | 装回后 `fault_mask=0`、读数恢复；湿度降到 65% 以下后 `alarm_mask=0`、风扇停 |
 | 无噪声基线 | 主机 parser：真实 32/32、协议错误 0、噪声行 0、缺帧 0、乱序/重启 0 |
-| 主机端实时串口 | `serve --source serial --serial-port COM11`：49 帧 real=49/sim=0，missing=0、out_of_order=0，界面实时显示告警和补光灯 |
+| 主机端实时串口 | `serve --source serial --serial-port COM11`：184 帧 real=184/sim=0，parse_errors=0、missing=0、out_of_order=0；窗口内出现低光→灯、湿度 72.26%→风扇+灯、64.46%→全清 |
 
 完整证据、阈值和未验证项：[`docs/board-validation-2026-12-29.md`](docs/board-validation-2026-12-29.md)
 
@@ -36,7 +36,7 @@
 
 ![主机端实时串口仪表盘](docs/images/host-live-dashboard.png)
 
-*主机端 `host/` 的本地仪表盘直接接 COM11 的界面（SERIAL · 真实串口）。这次实测到 49 帧真实数据、模拟 0，`missing_frames=0`、`out_of_order=0`、`parse_errors=0`；页面会随板端帧刷新告警、补光灯和事件时间线。完整状态快照在 `evidence/postboard-host-live-sh-after.json`。*
+*主机端 `host/` 的本地仪表盘直接接 COM11 的界面（SERIAL · 真实串口）。截图为第 977 帧运行平稳时（19.1℃ / 63.1%RH / 193 lx）。这轮实时会话共 184 帧：real=184、sim=0，`parse_errors` / `missing_frames` / `out_of_order` 均为 0；120 帧的可视窗口内出现过低光→补光灯、湿度 72.26%→风扇+补光灯、湿度 74.62%→只留风扇、64.46%→全清。完整状态快照在 `evidence/postboard-host-live-state.json`。*
 
 ## 程序结构
 
@@ -121,7 +121,7 @@ python -m envlab_host.cli analyze ..\evidence\postboard-envlab-baseline-32s.json
 
 ## 已验证 / 还没验证
 
-**已验证**：官方固件与 envlab-only 烧录；1Hz 真帧、无缺帧无噪声；低光补光；高湿风扇；湿度滞回保持与清除；移除 E53 的故障保护；装回恢复；RESET 回基线；主机端真实串口实时仪表盘（49 帧、sim=0）；26 项主机端单测。
+**已验证**：官方固件与 envlab-only 烧录；1Hz 真帧、无缺帧无噪声；低光补光；高湿风扇；湿度滞回保持与清除；移除 E53 的故障保护；装回恢复；RESET 回基线；主机端真实串口实时仪表盘（184 帧、sim=0）；26 项主机端单测。
 
 **没验证，别替我吹**：
 - 温度 ≥30℃ 的高温支路（这次仅用湿度触发了风扇；风扇的 OR 策略只验证了湿度那一路）
