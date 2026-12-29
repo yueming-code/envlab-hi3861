@@ -27,6 +27,7 @@
 | 故障恢复 | 装回后 `fault_mask=0`、读数恢复；湿度降到 65% 以下后 `alarm_mask=0`、风扇停 |
 | 无噪声基线 | 主机 parser：真实 32/32、协议错误 0、噪声行 0、缺帧 0、乱序/重启 0 |
 | 主机端实时串口 | `serve --source serial --serial-port COM11`：184 帧 real=184/sim=0，parse_errors=0、missing=0、out_of_order=0；窗口内出现低光→灯、湿度 72.26%→风扇+灯、64.46%→全清 |
+| 实训实验包 / 自动验收 | 4 个实验、23 项真实证据检查全部通过；学生版 + 教师版 + 故障卡 + `lab-check` 自动报告 |
 
 完整证据、阈值和未验证项：[`docs/board-validation-2026-12-29.md`](docs/board-validation-2026-12-29.md)
 
@@ -37,6 +38,23 @@
 ![主机端实时串口仪表盘](docs/images/host-live-dashboard.png)
 
 *主机端 `host/` 的本地仪表盘直接接 COM11 的界面（SERIAL · 真实串口）。截图为第 977 帧运行平稳时（19.1℃ / 63.1%RH / 193 lx）。这轮实时会话共 184 帧：real=184、sim=0，`parse_errors` / `missing_frames` / `out_of_order` 均为 0；120 帧的可视窗口内出现过低光→补光灯、湿度 72.26%→风扇+补光灯、湿度 74.62%→只留风扇、64.46%→全清。完整状态快照在 `evidence/postboard-host-live-state.json`。*
+
+## 实训实验包 v1.0（本轮新增）
+
+[`labs/`](labs/README.md) 是一套可以直接拿去教学/面试的作品：4 个实验、4 类真实故障、学生记录册、教师参考答案、8 张故障卡和自动验收。
+
+- 学生版：[`labs/student-workbook.md`](labs/student-workbook.md)
+- 教师版：[`labs/instructor-guide.md`](labs/instructor-guide.md)（2 学时排课、答案、100 分评分表、翻车点）
+- 故障卡：[`labs/fault-cards.md`](labs/fault-cards.md)
+- 自动验收报告：[`labs/auto-acceptance.md`](labs/auto-acceptance.md)（**4/4 实验通过，23/23 检查通过**）
+
+```powershell
+cd host
+python -m envlab_host.cli lab-check                 # 重跑自动验收
+python -m envlab_host.cli lab-check --out ..\labs\auto-acceptance.md
+```
+
+`lab-check` 会按实验读取真实抓包，逐项核对：1Hz 基线；低光 → 补光灯；高湿 → 风扇及 65%–70% 滞回；拔掉 E53 的 `fault_mask=3` / null / 输出强制关、装回恢复。它还会对全部证据逐帧校验 `actuator_mask == expected_actuator_mask(alarm_mask, fault_mask)`（共 338 帧、0 不一致）。
 
 ## 程序结构
 
@@ -92,7 +110,8 @@ Lux Value is ...
 
 ```text
 firmware/           OpenHarmony 4.0.4 板端 C 代码、E53 适配、核心逻辑、C 测试
-host/               Python 主机端：协议解析、模拟器、本地调试台、26 项单测
+host/               Python 主机端：协议解析、模拟器、本地调试台、lab-check、31 项单测
+labs/               学生记录册、教师用书、8 张故障卡、自动验收报告
 docs/               串口协议、构建环境、闭环设计、2026-12-29 上板验证
 evidence/           真实串口抓包 JSONL/原始 txt、清理后的 envlab-only 镜像
 samples/            明确标注 sim=true 的模拟样例
@@ -108,9 +127,10 @@ cd host
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python -m envlab_host.cli analyze ..\evidence\postboard-envlab-baseline-32s.jsonl
+python -m envlab_host.cli lab-check
 ```
 
-测试是 26 项，上次本地运行 OK。`analyze` 对纯基线会显示 `INCOMPLETE`：基线只有正常帧，没有告警/故障/恢复段；告警、故障和恢复在 `postboard-action-log.jsonl`、`postboard-no-e53-fault-raw.txt` 等单独抓包里。
+测试是 31 项，上次本地运行 OK；`lab-check` 为 4/4 实验、23/23 检查通过。`analyze` 对纯基线会显示 `INCOMPLETE`：基线只有正常帧，没有告警/故障/恢复段；告警、故障和恢复在 `postboard-action-log.jsonl`、`postboard-no-e53-fault-raw.txt` 等单独抓包里。
 
 ## 板端复现（有 BearPi-HM Nano + E53_IA1 再看）
 
@@ -121,7 +141,7 @@ python -m envlab_host.cli analyze ..\evidence\postboard-envlab-baseline-32s.json
 
 ## 已验证 / 还没验证
 
-**已验证**：官方固件与 envlab-only 烧录；1Hz 真帧、无缺帧无噪声；低光补光；高湿风扇；湿度滞回保持与清除；移除 E53 的故障保护；装回恢复；RESET 回基线；主机端真实串口实时仪表盘（184 帧、sim=0）；26 项主机端单测。
+**已验证**：官方固件与 envlab-only 烧录；1Hz 真帧、无缺帧无噪声；低光补光；高湿风扇；湿度滞回保持与清除；移除 E53 的故障保护；装回恢复；RESET 回基线；主机端真实串口实时仪表盘（184 帧、sim=0）；实训实验包自动验收（4/4 实验、23/23 检查）；31 项主机端单测。
 
 **没验证，别替我吹**：
 - 温度 ≥30℃ 的高温支路（这次仅用湿度触发了风扇；风扇的 OR 策略只验证了湿度那一路）

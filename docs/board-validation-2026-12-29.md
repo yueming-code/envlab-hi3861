@@ -114,6 +114,17 @@ python -m envlab_host.cli serve --source serial --serial-port COM11 --port 8765
 
 这是原有界面第一次接真实板（不是新写的页面），说明“板端 JSON → 主机解析/记录/界面”整条链路能通。实时界面里看到了低光→补光灯和高湿→风扇；故障与恢复仍来自 2.2–2.5 的独立串口抓包。
 
+### 2.8 实训实验包 + 自动验收
+
+`labs/` 把上述证据整理成 4 个实验；`host/envlab_host/lab_check.py` + `envlab_host.cli lab-check` 负责自动核对并生成 `labs/auto-acceptance.md`：
+
+- 4/4 个实验通过、23/23 项检查通过
+- 覆盖：1Hz 基线；低光→补光灯；高湿→风扇及滞回；拔掉 E53 的 fault_mask=3 / null / 输出关闭 + 装回恢复
+- 对参与的 338 帧逐帧校验 `actuator_mask` 与策略一致，0 不一致
+- 主机端单测由 26 项增至 **31 项**（新增 5 项 lab-check 正/反例测试）
+
+注意：这是对已保存真实抓包的回放核对，不是新一轮板端实验；“通过”只代表这 4 个实验涉及的已做项目，不代表未做的温度高温支路、单路故障注入等也通过。
+
 ## 3. 已验证 / 尚未验证（要诚实）
 
 ### 已验证
@@ -127,6 +138,7 @@ python -m envlab_host.cli serve --source serial --serial-port COM11 --port 8765
 - 装回 E53 → fault_mask 归零、读数恢复
 - RESET 后回到基线（alarm=0/actuator=0）
 - 主机端真实串口实时仪表盘（COM11；184 帧 real=184/sim=0，missing/out_of_order/parse_error 均 0）
+- 实训实验包：4 个学生实验 + 教师版 + 故障卡 + 自动验收（23/23 真实证据检查）
 
 ### 尚未验证 / 不要说成已验证
 
@@ -159,3 +171,4 @@ python -m envlab_host.cli serve --source serial --serial-port COM11 --port 8765
 1. 温度阈值支路：用安全热源（不推荐明火/热风枪）验证 ≥30℃ 与 <28.5℃ 的清除滞回，或明确在报告里写"未测"。
 2. 给板端测试补上 30 帧以上的多状态统计；保留原始 JSON 文件。
 3. 若把本实验放进个人作品集，只写已经验证过的能力与范围。
+4. 实验包之后可再扩展：单路故障注入、演示脚本自动化；Wi‑Fi/NFC/F1/F2 暂未纳入本包。

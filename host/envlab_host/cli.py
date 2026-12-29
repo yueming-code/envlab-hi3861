@@ -93,6 +93,41 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_lab_check(args: argparse.Namespace) -> int:
+    from .lab_check import DEFAULT_EVIDENCE_DIR, render_report, run_lab_checks
+
+    evidence_dir = Path(args.evidence_dir) if args.evidence_dir else DEFAULT_EVIDENCE_DIR
+    results = run_lab_checks(evidence_dir, only=args.lab)
+    report = render_report(results, evidence_dir)
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(report, encoding="utf-8", newline="\n")
+
+    if args.json:
+        payload = {
+            "evidence_dir": str(evidence_dir),
+            "passed_labs": sum(int(result.passed) for result in results),
+            "total_labs": len(results),
+            "results": [result.to_dict() for result in results],
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        for result in results:
+            print(f"[{'PASS' if result.passed else 'FAIL'}] {result.title} ({result.passed_count}/{result.count})")
+            for check in result.checks:
+                print(f"  [{'x' if check.passed else ' '}] {check.label} — {check.detail}")
+            for note in result.notes:
+                print(f"  note: {note}")
+        passed_labs = sum(int(result.passed) for result in results)
+        passed_checks = sum(result.passed_count for result in results)
+        total_checks = sum(result.count for result in results)
+        print(f"\n总结果: {passed_labs}/{len(results)} 个实验通过；{passed_checks}/{total_checks} 项检查通过")
+        if args.out:
+            print(f"报告已写入: {args.out}")
+    return 0 if all(result.passed for result in results) else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="envlab-host",
@@ -122,6 +157,18 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--serial-port", help="真实板卡串口号，例如 COM5")
     serve.add_argument("--baud", type=int, default=115200)
     serve.set_defaults(func=_cmd_serve)
+
+    lab = sub.add_parser("lab-check", help="按实训实验包自动验收真实证据")
+    lab.add_argument(
+        "--lab",
+        choices=("all", "lab1", "lab2", "lab3", "lab4"),
+        default="all",
+        help="只跑某个实验；默认跑全部",
+    )
+    lab.add_argument("--evidence-dir", help="证据目录；默认用仓库 evidence/")
+    lab.add_argument("--out", help="把 Markdown 验收报告写到指定路径")
+    lab.add_argument("--json", action="store_true")
+    lab.set_defaults(func=_cmd_lab_check)
     return parser
 
 
