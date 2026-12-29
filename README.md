@@ -21,6 +21,10 @@
 
 完整证据、阈值和未验证项：[`docs/board-validation-2026-12-29.md`](docs/board-validation-2026-12-29.md)
 
+![真实串口帧重绘的告警时间线](docs/evidence-timeline.png)
+
+上图是用 `evidence/postboard-action-log.jsonl` 里的真实帧重绘的（seq 225–247）：遮光触发低光告警，遮光时手指抬高了湿度，随后触发高湿告警；松开后光照恢复、补光灯灭，湿度仍高于 65% 的清除阈值，风扇按滞回继续转。
+
 ## 程序结构
 
 ```text

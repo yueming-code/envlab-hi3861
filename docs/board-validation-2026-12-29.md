@@ -18,6 +18,10 @@
 
 ## 2. 核心验证结果
 
+![按真实串口帧重绘的告警时间线](evidence-timeline.png)
+
+上图用 `evidence/postboard-action-log.jsonl` 的 seq 225–247 重绘；滞回到 65% 以下清零的过程见 2.3、2.5 的文本记录。
+
 ### 2.1 干净基线（20 s）
 
 `evidence/postboard-envlab-baseline-20s.jsonl`：
