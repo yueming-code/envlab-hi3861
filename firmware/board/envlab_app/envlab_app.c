@@ -8,8 +8,8 @@
  * The message queue decouples the 180 ms sensor conversion wait from output
  * and control work.  Only the output task prints per-frame telemetry.
  *
- * NOT YET VERIFIED ON HARDWARE at this revision (checked by compile/tests
- * only when the board is unavailable).
+ * Verified on a real BearPi-HM_Nano + E53_IA1 on 2026-12-29: see
+ * docs/board-validation-2026-12-29.md for captured frames and known limits.
  */
 
 #include <stdio.h>

@@ -56,6 +56,10 @@ python -m envlab_host.cli lab-check --out ..\labs\auto-acceptance.md
 
 `lab-check` 会按实验读取真实抓包，逐项核对：1Hz 基线；低光 → 补光灯；高湿 → 风扇及 65%–70% 滞回；拔掉 E53 的 `fault_mask=3` / null / 输出强制关、装回恢复。它还会对全部证据逐帧校验 `actuator_mask == expected_actuator_mask(alarm_mask, fault_mask)`（共 338 帧、0 不一致）。
 
+## 配套学习手册
+
+[`docs/study-guide-final-v2.0.pdf`](docs/study-guide-final-v2.0.pdf)（21 页）是把板前《学习手册》的“项目理解”、源码精读和逐行注释、2026-12-29 上板实测、实训实验包，以及两个既有项目（智能饮食、PBD5K）的知识点/代码入口合成的一本最终学习版。适合面试前复习；不含个人联系方式。
+
 ## 程序结构
 
 ```text
