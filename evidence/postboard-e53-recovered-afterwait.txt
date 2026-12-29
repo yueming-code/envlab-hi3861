@@ -1,0 +1,6 @@
+{"schema":"envlab.v1","device":"bearpi01","seq":103,"uptime_ms":102210,"temp_cx100":1760,"hum_rhx100":6459,"light_lux":332,"fault_mask":0,"alarm_mask":0,"actuator_mask":0}
+{"schema":"envlab.v1","device":"bearpi01","seq":104,"uptime_ms":103210,"temp_cx100":1773,"hum_rhx100":6468,"light_lux":333,"fault_mask":0,"alarm_mask":0,"actuator_mask":0}
+{"schema":"envlab.v1","device":"bearpi01","seq":105,"uptime_ms":104210,"temp_cx100":1776,"hum_rhx100":6461,"light_lux":333,"fault_mask":0,"alarm_mask":0,"actuator_mask":0}
+{"schema":"envlab.v1","device":"bearpi01","seq":106,"uptime_ms":105210,"temp_cx100":1766,"hum_rhx100":6462,"light_lux":329,"fault_mask":0,"alarm_mask":0,"actuator_mask":0}
+{"schema":"envlab.v1","device":"bearpi01","seq":107,"uptime_ms":106210,"temp_cx100":1777,"hum_rhx100":6458,"light_lux":322,"fault_mask":0,"alarm_mask":0,"actuator_mask":0}
+{"schema":"envlab.v1","device":"bearpi01","seq":108,"uptime_ms":107210,"temp_cx100":1763,"hum_rhx100":6451,"light_lux":274,"fault_mask":0,"alarm_mask":0,"actuator_mask":0}

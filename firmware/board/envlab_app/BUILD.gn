@@ -1,0 +1,19 @@
+# envlab application compiled inside an OpenHarmony 4.0.4 checkout.
+# install_to_ohos.sh copies this directory to:
+# device/board/bearpi/bearpi_hm_nano/app/envlab_app
+
+static_library("envlab_app") {
+  sources = [
+    "envlab_app.c",
+    "envlab_core.c",
+    "envlab_math.c",
+    "envlab_outputs.c",
+    "envlab_sensors.c",
+  ]
+
+  include_dirs = [
+    "//base/iothardware/peripheral/interfaces/inner_api",
+    "//device/board/bearpi/bearpi_hm_nano/iot_hardware_hals/include",
+    ".",
+  ]
+}

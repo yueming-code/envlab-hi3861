@@ -1,0 +1,10 @@
+# Installed as device/board/bearpi/bearpi_hm_nano/app/BUILD.gn by
+# install_to_ohos.sh.  It selects only the envlab application.
+
+import("//build/lite/config/component/lite_component.gni")
+
+lite_component("app") {
+  features = [
+    "envlab_app:envlab_app",
+  ]
+}

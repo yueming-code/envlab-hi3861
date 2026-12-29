@@ -1,0 +1,5 @@
+{"schema":"envlab.v1","device":"bearpi01","seq":437,"uptime_ms":436030,"temp_cx100":null,"hum_rhx100":null,"light_lux":null,"fault_mask":3,"alarm_mask":0,"actuator_mask":0}
+{"schema":"envlab.v1","device":"bearpi01","seq":438,"uptime_ms":437030,"temp_cx100":null,"hum_rhx100":null,"light_lux":null,"fault_mask":3,"alarm_mask":0,"actuator_mask":0}
+{"schema":"envlab.v1","device":"bearpi01","seq":439,"uptime_ms":438030,"temp_cx100":null,"hum_rhx100":null,"light_lux":null,"fault_mask":3,"alarm_mask":0,"actuator_mask":0}
+{"schema":"envlab.v1","device":"bearpi01","seq":440,"uptime_ms":439030,"temp_cx100":null,"hum_rhx100":null,"light_lux":null,"fault_mask":3,"alarm_mask":0,"actuator_mask":0}
+{"schema":"envlab.v1","device":"bearpi01","seq":441,"uptime_ms":440030,"temp_cx100":null,"hum_rhx100":null,"light_lux":null,"fault_mask":3,"alarm_mask":0,"actuator_mask":0}

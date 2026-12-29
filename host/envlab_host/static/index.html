@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f0e3">
+  <title>ENVLAB · 环境观测站</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-state="no_data">
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-orb orb-a"></span>
+    <span class="ambient-orb orb-b"></span>
+    <span class="ambient-grain"></span>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="ENVLAB 环境观测站首页">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-word">ENVLAB</span>
+      <span class="brand-cn">环境观测站</span>
+    </a>
+    <div class="topbar-actions">
+      <span id="sourceBadge" class="source-badge">正在连接…</span>
+      <button id="openDetails" class="details-button" type="button">工程详情 <span aria-hidden="true">↗</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="当前环境">
+      <div class="hero-copy">
+        <p class="hero-kicker">BEARPI-HM NANO <i>×</i> E53_IA1 <i>×</i> OPENHARMONY 4.0.4</p>
+        <h1 id="heroTitle"><span>等第一帧</span><br><span>数据到来。</span></h1>
+        <p id="heroStory" class="hero-story">主机端已经就绪。收到第一帧 <code>envlab.v1</code> 后，这里会开始显示温度、湿度和光照。</p>
+        <div class="hero-meta">
+          <span id="statePill" class="state-pill"><i id="stateDot"></i><span id="stateText">等待数据</span></span>
+          <span id="frameInfo" class="meta-item">第 — 帧</span>
+          <span id="updateInfo" class="meta-item">—</span>
+        </div>
+      </div>
+
+      <div class="hero-gauge" id="heroGauge">
+        <div class="gauge-halo" aria-hidden="true"></div>
+        <svg class="gauge-svg" viewBox="0 0 420 420" aria-hidden="true">
+          <defs>
+            <linearGradient id="gaugeGradient" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3d9b83"></stop>
+              <stop offset="58%" stop-color="#cfa34f"></stop>
+              <stop offset="100%" stop-color="#d56431"></stop>
+            </linearGradient>
+          </defs>
+          <circle class="gauge-track" cx="210" cy="210" r="180" pathLength="100" transform="rotate(135 210 210)"></circle>
+          <circle id="tempArc" class="gauge-arc" cx="210" cy="210" r="180" pathLength="100" transform="rotate(135 210 210)"></circle>
+          <circle class="gauge-dots" cx="210" cy="210" r="160"></circle>
+        </svg>
+        <div class="gauge-center">
+          <span class="gauge-label">空气温度</span>
+          <div class="gauge-number"><span id="tempValue">—</span><span class="gauge-unit">°C</span></div>
+          <span id="tempBadge" class="gauge-badge">等待</span>
+          <span class="gauge-meta">SHT30 · 0x44 · 告警 ≥ 30.0°C</span>
+        </div>
+        <span class="gauge-scale gauge-min">15°C</span>
+        <span class="gauge-scale gauge-max">40°C</span>
+      </div>
+    </section>
+
+    <section class="vitals" aria-label="湿度和光照">
+      <article id="humVital" class="vital hum">
+        <header class="vital-head">
+          <div class="vital-name"><span class="vital-index">02</span><span>湿度 <small>HUMIDITY</small></span></div>
+          <span id="humBadge" class="vital-badge">等待</span>
+        </header>
+        <div class="vital-value"><span id="humValue">—</span><span class="unit">%RH</span></div>
+        <div class="vital-meter" aria-hidden="true"><span id="humFill" class="meter-fill"></span><span class="meter-mark"></span></div>
+        <p class="vital-note"><span>SHT30</span><span>告警 ≥ 70.0%RH · 解除 &lt; 65.0%RH</span></p>
+      </article>
+
+      <article id="luxVital" class="vital lux">
+        <header class="vital-head">
+          <div class="vital-name"><span class="vital-index">03</span><span>光照 <small>ILLUMINANCE</small></span></div>
+          <span id="luxBadge" class="vital-badge">等待</span>
+        </header>
+        <div class="vital-value"><span id="luxValue">—</span><span class="unit">lx</span></div>
+        <div class="vital-meter" aria-hidden="true"><span id="luxFill" class="meter-fill"></span><span class="meter-mark"></span></div>
+        <p class="vital-note"><span>BH1750</span><span>告警 &lt; 100 lx · 解除 ≥ 120 lx</span></p>
+      </article>
+    </section>
+
+    <section class="loop-band" aria-label="自动控制输出">
+      <div class="loop-copy">
+        <span class="section-kicker">CLOSED LOOP / 自动控制</span>
+        <h2>板子开始做决定</h2>
+        <p>告警驱动，回差保持；对应传感器故障时，输出强制关闭。</p>
+      </div>
+      <div class="control-list">
+        <article id="fanControl" class="control-unit fan">
+          <div class="control-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M16 16c-1.5-6.5 1-10.5 5-10 2.5 4.5-.2 8.8-5 10Z"/><path d="M16 16c6.5-1.5 10.5 1 10 5-4.5 2.5-8.8-.2-10-5Z"/><path d="M16 16c1.5 6.5-1 10.5-5 10-2.5-4.5.2-8.8 5-10Z"/><path d="M16 16c-6.5 1.5-10.5-1-10-5 4.5-2.5 8.8.2 10 5Z"/><circle cx="16" cy="16" r="2" fill="currentColor" stroke="none"/></g></svg>
+          </div>
+          <div class="control-copy">
+            <span class="control-kicker">OUTPUT 01</span>
+            <strong class="control-name">风扇</strong>
+            <span class="control-rule">温度或湿度偏高 → 开启</span>
+          </div>
+          <span id="fanState" class="control-state" aria-live="polite">等待</span>
+        </article>
+        <article id="lampControl" class="control-unit lamp">
+          <div class="control-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="16" cy="17" r="5"/><path d="M16 4v2M16 28v-2M4 17h2M26 17h2M7.5 8.5l1.4 1.4M23.1 24.1l1.4 1.4M24.5 8.5l-1.4 1.4M8.9 24.1l-1.4 1.4"/></g></svg>
+          </div>
+          <div class="control-copy">
+            <span class="control-kicker">OUTPUT 02</span>
+            <strong class="control-name">补光灯</strong>
+            <span class="control-rule">光照偏低 → 开启</span>
+          </div>
+          <span id="lampState" class="control-state" aria-live="polite">等待</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="signal-path" aria-label="信号链路示意">
+      <div class="path-head">
+        <span class="path-kicker">SIGNAL PATH</span>
+        <span class="path-title">从传感器，到这一页。</span>
+      </div>
+      <div class="path-flow">
+        <div class="path-node"><i class="node-mark"></i><div><strong>E53_IA1</strong><small>SHT30 · BH1750</small></div></div>
+        <div class="path-link"><span>I²C1 · 400kHz</span></div>
+        <div class="path-node"><i class="node-mark"></i><div><strong>Hi3861</strong><small>读取 · 校验 · 判断</small></div></div>
+        <div class="path-link"><span>UART · 115200</span></div>
+        <div class="path-node"><i class="node-mark"></i><div><strong>主机端</strong><small>解析 · 记录 · 证据</small></div></div>
+      </div>
+    </section>
+
+    <section class="trend" id="trend" aria-label="最近变化">
+      <header class="trend-head">
+        <div>
+          <p class="section-kicker">TIME WINDOW · 最近 120 帧</p>
+          <h2>它在怎么变</h2>
+        </div>
+        <div class="metric-tabs" role="tablist" aria-label="选择趋势指标">
+          <button type="button" class="metric-tab active" data-metric="temp" role="tab" aria-selected="true"><i></i>温度</button>
+          <button type="button" class="metric-tab" data-metric="hum" role="tab" aria-selected="false"><i></i>湿度</button>
+          <button type="button" class="metric-tab" data-metric="lux" role="tab" aria-selected="false"><i></i>光照</button>
+        </div>
+      </header>
+      <div class="trend-grid">
+        <div class="chart-panel">
+          <div class="chart-top">
+            <span id="chartLabel" class="chart-label"><i></i>温度</span>
+            <span id="chartHint" class="chart-hint">虚线 = 告警阈值 30.0°C</span>
+          </div>
+          <div class="chart-stage" id="chartStage">
+            <canvas id="mainChart" aria-label="温度最近 120 帧趋势"></canvas>
+            <div id="chartTip" class="chart-tip" hidden><span id="chartTipTime"></span><strong id="chartTipValue"></strong></div>
+          </div>
+          <div class="chart-foot"><span id="chartStart">—</span><span id="chartSpan">最近 120 帧</span><span id="chartEnd">—</span></div>
+        </div>
+        <aside class="events-panel" aria-live="polite">
+          <div class="events-head">
+            <h2>刚刚发生</h2>
+            <span class="events-sub">告警 · 故障 · 恢复</span>
+          </div>
+          <ol id="eventList" class="event-list"></ol>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p>ENVLAB <i>·</i> OPENHARMONY 4.0.4 <i>·</i> 个人学习原型</p>
+      <div class="footer-controls">
+        <span class="footer-label">演示场景</span>
+        <div id="scenarioBar" class="scenario-bar" role="group" aria-label="模拟场景"></div>
+      </div>
+    </footer>
+  </main>
+
+  <dialog id="detailsDialog" class="detail-drawer" aria-labelledby="detailsTitle">
+    <div class="drawer-inner">
+      <header class="drawer-head">
+        <div>
+          <p class="section-kicker">ENGINEERING VIEW</p>
+          <h2 id="detailsTitle">工程详情</h2>
+        </div>
+        <button type="button" class="drawer-close" data-close-details aria-label="关闭工程详情">×</button>
+      </header>
+      <p class="drawer-desc">主页只展示此刻；这里保留更细的链路统计、原始帧和证据检查。需要复查或导出时再打开。</p>
+
+      <section class="drawer-section">
+        <div class="drawer-section-head"><span>01</span><h3>数据源</h3></div>
+        <p id="drawerSource" class="drawer-source">—</p>
+        <div id="drawerScenarioBar" class="scenario-bar" role="group" aria-label="模拟场景"></div>
+      </section>
+
+      <div class="drawer-cols">
+        <section class="drawer-section">
+          <div class="drawer-section-head"><span>02</span><h3>链路诊断</h3></div>
+          <div class="stat-grid">
+            <div class="stat"><span>有效帧</span><strong id="statFrames">0</strong></div>
+            <div class="stat"><span>缺帧</span><strong id="statMissing">0</strong></div>
+            <div class="stat"><span>协议错误</span><strong id="statParseErrors">0</strong></div>
+            <div class="stat"><span>乱序 / 重启</span><strong id="statOutOfOrder">0</strong></div>
+            <div class="stat"><span>故障帧</span><strong id="statFaultFrames">0</strong></div>
+            <div class="stat"><span>故障恢复</span><strong id="statRecoveries">0</strong></div>
+          </div>
+        </section>
+
+        <section class="drawer-section">
+          <div class="drawer-section-head"><span>03</span><h3>证据检查</h3></div>
+          <div class="evidence-head">
+            <span class="micro">ACCEPTANCE</span>
+            <span id="verdictChip" class="verdict-chip">—</span>
+          </div>
+          <div id="checkList" class="check-list"></div>
+          <p id="acceptanceNote" class="acceptance-note"></p>
+        </section>
+      </div>
+
+      <section class="drawer-section">
+        <div class="drawer-section-head"><span>04</span><h3>最近遥测帧</h3><span class="drawer-meta">envlab.v1 · JSONL</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>SEQ</th><th>UPTIME</th><th>温度</th><th>湿度</th><th>光照</th><th>输出</th><th>状态</th></tr></thead>
+            <tbody id="frameRows"><tr><td colspan="7" class="empty-cell">等待第一帧数据…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="drawer-section">
+        <div class="drawer-section-head"><span>05</span><h3>信号从哪里来</h3></div>
+        <p class="drawer-p">E53_IA1 上的 SHT30（0x44）负责温度与湿度，BH1750（0x23）负责光照。Hi3861 通过 I²C1 读取，校验后经 UART 输出一行 <code>envlab.v1</code> JSON。</p>
+        <p class="drawer-p"><strong>自动控制策略：</strong>温度或湿度偏高告警 → 打开风扇；光照偏低告警 → 打开补光灯；对应传感器故障 → 输出强制关闭。告警的回差同时决定执行器何时关闭。</p>
+        <div class="drawer-tags"><span>I²C1 · 400kHz</span><span>UART · 115200</span><span>OpenHarmony 4.0.4</span><span>LiteOS-M</span></div>
+      </section>
+
+      <p id="errorText" class="error-text" hidden></p>
+
+      <footer class="drawer-foot">
+        <a class="drawer-link" href="/api/export.csv">导出 CSV <span>↗</span></a>
+        <a class="drawer-link" href="/api/report" target="_blank" rel="noopener">报告 JSON <span>↗</span></a>
+        <button type="button" class="drawer-link" data-close-details>收起 <span>↑</span></button>
+      </footer>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
